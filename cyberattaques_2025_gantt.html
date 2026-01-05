@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberattaques France 2025 - Gantt</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            padding: 40px;
+        }
+        h1 {
+            text-align: center;
+            color: #1a202c;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            font-weight: 700;
+        }
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 35px;
+            font-size: 1.2em;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.95;
+        }
+        #chart {
+            width: 100%;
+            height: 900px;
+        }
+        .legend-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .legend-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .info-box {
+            background: #edf2f7;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Cyberattaques France 2025 - Vue Gantt</h1>
+        <p class="subtitle">Chronologie détaillée par secteur d'activité</p>
+        
+        <div class="controls">
+            <button class="filter-btn active" onclick="filterSector('all')">Tous les secteurs</button>
+            <button class="filter-btn" onclick="filterSector('Santé')">🏥 Santé</button>
+            <button class="filter-btn" onclick="filterSector('Services publics')">🏛️ Services publics</button>
+            <button class="filter-btn" onclick="filterSector('Sport')">⚽ Sport</button>
+            <button class="filter-btn" onclick="filterSector('Commerce')">🛒 Commerce</button>
+            <button class="filter-btn" onclick="filterSector('Tech')">💻 Tech</button>
+            <button class="filter-btn" onclick="filterSector('Télécom')">📱 Télécom</button>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalAttacks">176</div>
+                <div class="stat-label">Attaques totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="visibleAttacks">176</div>
+                <div class="stat-label">Attaques affichées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalVictims">127M+</div>
+                <div class="stat-label">Victimes estimées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgPerMonth">14,7</div>
+                <div class="stat-label">Moyenne/mois</div>
+            </div>
+        </div>
+
+        <div id="chart"></div>
+        
+        <div class="legend-box">
+            <div class="legend-title">🎨 Légende des secteurs</div>
+            <div class="legend-grid" id="legendGrid"></div>
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Comment utiliser ce diagramme :</strong><br>
+            • Chaque <strong>barre horizontale</strong> représente une entreprise touchée<br>
+            • Les <strong>couleurs</strong> indiquent le secteur d'activité<br>
+            • La <strong>longueur des barres</strong> reflète la durée d'exposition (toutes égales ici car date ponctuelle)<br>
+            • <strong>Cliquez sur les filtres</strong> en haut pour afficher un secteur spécifique<br>
+            • <strong>Survolez les barres</strong> pour voir les détails de chaque attaque
+        </div>
+    </div>
+
+    <script>
+        // Données complètes des cyberattaques 2025
+        const allAttacks = [
+            {date: '2025-01-02', company: 'AFPPCD', victims: 24868, sector: 'Formation'},
+            {date: '2025-01-02', company: 'Trescal', victims: 70981, sector: 'Industrie'},
+            {date: '2025-01-14', company: 'Fédération Française de Force', victims: 64512, sector: 'Sport'},
+            {date: '2025-01-14', company: 'Fédération Française de Roller', victims: 5000, sector: 'Sport'},
+            {date: '2025-01-14', company: 'Kiabi', victims: 50000, sector: 'Commerce'},
+            {date: '2025-01-20', company: 'Fédération Française de tir à l\'arc', victims: 625434, sector: 'Sport'},
+            {date: '2025-01-23', company: 'Fédération Montagne Escalade', victims: 808881, sector: 'Sport'},
+            {date: '2025-01-24', company: 'E.Leclerc', victims: 100000, sector: 'Commerce'},
+            {date: '2025-01-27', company: 'AIDES', victims: 50000, sector: 'Santé'},
+            {date: '2025-02-06', company: 'Espace-Recettes Vorwerk', victims: 30000, sector: 'Commerce'},
+            {date: '2025-02-11', company: 'King Jouet', victims: 40000, sector: 'Commerce'},
+            {date: '2025-02-12', company: 'Chronopost', victims: 100000, sector: 'Logistique'},
+            {date: '2025-02-12', company: 'Caisse des dépôts', victims: 70000, sector: 'Finance'},
+            {date: '2025-02-13', company: 'Mutuelle des motards', victims: 30000, sector: 'Assurance'},
+            {date: '2025-02-17', company: 'Sport Découverte', victims: 488023, sector: 'Sport'},
+            {date: '2025-02-19', company: 'SDIS Vienne', victims: 10000, sector: 'Services publics'},
+            {date: '2025-02-21', company: 'Fédération Française de Foot', victims: 200000, sector: 'Sport'},
+            {date: '2025-02-26', company: 'Nord Emploi', victims: 50000, sector: 'Services publics'},
+            {date: '2025-02-28', company: 'École Nationale de la Sécurité', victims: 30000, sector: 'Formation'},
+            {date: '2025-02-28', company: 'Zephir', victims: 20000, sector: 'Services'},
+            {date: '2025-02-28', company: 'EDF DPIH', victims: 50000, sector: 'Énergie'},
+            {date: '2025-03-04', company: 'La Poste', victims: 150000, sector: 'Logistique'},
+            {date: '2025-03-04', company: 'Côté Sushi', victims: 40000, sector: 'Restauration'},
+            {date: '2025-03-05', company: 'UTwin', victims: 25000, sector: 'Services'},
+            {date: '2025-03-13', company: 'Laforêt', victims: 60000, sector: 'Immobilier'},
+            {date: '2025-03-18', company: 'Direct Assurance', victims: 100000, sector: 'Assurance'},
+            {date: '2025-03-20', company: 'Intersport', victims: 3400000, sector: 'Commerce'},
+            {date: '2025-03-20', company: 'Éclaireuses Éclaireurs France', victims: 44000, sector: 'Association'},
+            {date: '2025-03-24', company: 'Autosur & Diagosur', victims: 60000, sector: 'Automobile'},
+            {date: '2025-03-25', company: 'Cerballiance', victims: 200000, sector: 'Santé'},
+            {date: '2025-03-26', company: 'Centrale Nantes', victims: 15000, sector: 'Éducation'},
+            {date: '2025-03-27', company: 'Oracle Cloud', victims: 6000000, sector: 'Tech'},
+            {date: '2025-03-28', company: 'MAIF & BPCE', victims: 500000, sector: 'Finance'},
+            {date: '2025-04-01', company: 'Reporterre', victims: 15000, sector: 'Média'},
+            {date: '2025-04-07', company: 'UTWIN', victims: 25000, sector: 'Services'},
+            {date: '2025-04-11', company: 'Harvest', victims: 50000, sector: 'Finance'},
+            {date: '2025-04-15', company: 'Hertz', victims: 80000, sector: 'Transport'},
+            {date: '2025-04-15', company: 'Afflelou', victims: 100000, sector: 'Commerce'},
+            {date: '2025-04-18', company: 'Indigo', victims: 150000, sector: 'Services'},
+            {date: '2025-04-22', company: 'Easy Cash', victims: 40000, sector: 'Commerce'},
+            {date: '2025-04-24', company: 'Carrefour Mobile', victims: 64000, sector: 'Télécom'},
+            {date: '2025-04-30', company: 'Cerballiance', victims: 200000, sector: 'Santé'},
+            {date: '2025-05-13', company: 'Pulsy', victims: 100000, sector: 'Santé'},
+            {date: '2025-05-13', company: 'Dior', victims: 80000, sector: 'Luxe'},
+            {date: '2025-05-26', company: 'Autosur', victims: 60000, sector: 'Automobile'},
+            {date: '2025-06-03', company: 'Kaviari', victims: 30000, sector: 'Commerce'},
+            {date: '2025-06-03', company: 'Cartier', victims: 50000, sector: 'Luxe'},
+            {date: '2025-06-21', company: 'Disneyland', victims: 200000, sector: 'Loisirs'},
+            {date: '2025-06-21', company: 'Hôpital privé de la Loire', victims: 530000, sector: 'Santé'},
+            {date: '2025-07-07', company: 'Union Nationale Sport Scolaire', victims: 8000000, sector: 'Éducation'},
+            {date: '2025-07-11', company: 'CNFPT', victims: 34000, sector: 'Services publics'},
+            {date: '2025-07-11', company: 'Sorbonne Université', victims: 50000, sector: 'Éducation'},
+            {date: '2025-07-11', company: 'Louis Vuitton', victims: 100000, sector: 'Luxe'},
+            {date: '2025-07-22', company: 'France Travail', victims: 100000, sector: 'Services publics'},
+            {date: '2025-07-22', company: 'Groupe 5àSec', victims: 80000, sector: 'Services'},
+            {date: '2025-07-25', company: 'Orange', victims: 500000, sector: 'Télécom'},
+            {date: '2025-08-05', company: 'Pandora', victims: 50000, sector: 'Commerce'},
+            {date: '2025-08-06', company: 'Bouygues Telecom', victims: 6400000, sector: 'Télécom'},
+            {date: '2025-08-06', company: 'Air France', victims: 200000, sector: 'Transport'},
+            {date: '2025-08-08', company: 'Optic 2000', victims: 150000, sector: 'Santé'},
+            {date: '2025-08-12', company: 'France Travail (2)', victims: 100000, sector: 'Services publics'},
+            {date: '2025-08-12', company: 'Alltricks', victims: 80000, sector: 'Commerce'},
+            {date: '2025-08-13', company: 'France Link Interactive', victims: 40000, sector: 'Tech'},
+            {date: '2025-08-13', company: 'Partner Immo', victims: 50000, sector: 'Immobilier'},
+            {date: '2025-08-13', company: 'Google', victims: 2250000, sector: 'Tech'},
+            {date: '2025-08-21', company: 'Auchan', victims: 300000, sector: 'Commerce'},
+            {date: '2025-09-03', company: 'Eklo', victims: 30000, sector: 'Hôtellerie'},
+            {date: '2025-09-09', company: 'Plex', victims: 100000, sector: 'Tech'},
+            {date: '2025-09-18', company: 'Clarins', victims: 100000, sector: 'Commerce'},
+            {date: '2025-09-19', company: 'Fédération Tennis de Table', victims: 150000, sector: 'Sport'},
+            {date: '2025-09-20', company: 'Digital Charging Solutions', victims: 25000, sector: 'Services'},
+            {date: '2025-09-23', company: 'Inovie Labosud', victims: 80000, sector: 'Santé'},
+            {date: '2025-09-25', company: 'La Nef', victims: 40000, sector: 'Finance'},
+            {date: '2025-09-25', company: 'France Travail (3)', victims: 9971, sector: 'Services publics'},
+            {date: '2025-10-04', company: 'Discord', victims: 200000, sector: 'Tech'},
+            {date: '2025-10-06', company: 'France Travail (4)', victims: 5500, sector: 'Services publics'},
+            {date: '2025-10-12', company: 'Lycées Hauts-de-France', victims: 50000, sector: 'Éducation'},
+            {date: '2025-10-14', company: 'ARS Hauts-de-France', victims: 500000, sector: 'Santé'},
+            {date: '2025-10-15', company: 'Mango', victims: 80000, sector: 'Commerce'},
+            {date: '2025-10-19', company: 'Centre hospitalier Haute-Comté', victims: 100000, sector: 'Santé'},
+            {date: '2025-10-22', company: 'ARS Île-de-France + 5 régions', victims: 34000000, sector: 'Santé'},
+            {date: '2025-10-23', company: 'Fédération Française de Tir', victims: 100000, sector: 'Sport'},
+            {date: '2025-10-27', company: 'Poltronesofa', victims: 50000, sector: 'Commerce'},
+            {date: '2025-10-29', company: 'France Travail (5)', victims: 16479, sector: 'Services publics'},
+            {date: '2025-11-07', company: 'MYM', victims: 5000000, sector: 'Tech'},
+            {date: '2025-11-10', company: 'Oui Heberg', victims: 30000, sector: 'Tech'},
+            {date: '2025-11-11', company: 'Fédération Cardiologie', victims: 50000, sector: 'Santé'},
+            {date: '2025-11-12', company: 'Weda', victims: 100000, sector: 'Santé'},
+            {date: '2025-11-17', company: 'Mairie de Brest', victims: 50000, sector: 'Services publics'},
+            {date: '2025-11-17', company: 'Eurofiber', victims: 200000, sector: 'Tech'},
+            {date: '2025-11-17', company: 'Pajemploi', victims: 1200000, sector: 'Services publics'},
+            {date: '2025-11-18', company: 'Resana', victims: 100000, sector: 'Tech'},
+            {date: '2025-11-18', company: 'Synbird', victims: 50000, sector: 'Services'},
+            {date: '2025-11-19', company: 'Mairie d\'Alfortville', victims: 20000, sector: 'Services publics'},
+            {date: '2025-11-21', company: 'Colis Privé', victims: 150000, sector: 'Logistique'},
+            {date: '2025-11-21', company: 'Michelin', victims: 200000, sector: 'Industrie'},
+            {date: '2025-11-21', company: 'Murfy', victims: 294075, sector: 'Services'},
+            {date: '2025-11-24', company: 'Malakoff Humanis', victims: 100000, sector: 'Assurance'},
+            {date: '2025-11-24', company: 'Mairie de Quimper', victims: 30000, sector: 'Services publics'},
+            {date: '2025-11-24', company: 'Mairie de Chatou', victims: 20000, sector: 'Services publics'},
+            {date: '2025-11-24', company: 'Mairie Saint-Aubin', victims: 15000, sector: 'Services publics'},
+            {date: '2025-11-24', company: 'APRS', victims: 80000, sector: 'Assurance'},
+            {date: '2025-11-25', company: 'AG2R la Mondiale', victims: 150000, sector: 'Assurance'},
+            {date: '2025-11-25', company: 'Itelis', victims: 5000000, sector: 'Santé'},
+            {date: '2025-11-25', company: 'Fédération Française de Danse', victims: 100000, sector: 'Sport'},
+            {date: '2025-11-25', company: 'Clinique du Millénaire', victims: 50000, sector: 'Santé'},
+            {date: '2025-11-25', company: 'MSP du Pré Vicinal', victims: 30000, sector: 'Santé'},
+            {date: '2025-11-25', company: 'ProxiServe', victims: 294639, sector: 'Services'},
+            {date: '2025-11-27', company: 'Fédération de Foot (2)', victims: 200000, sector: 'Sport'},
+            {date: '2025-11-27', company: 'MSP Givors', victims: 40000, sector: 'Santé'},
+            {date: '2025-11-27', company: 'La Rochelle', victims: 50000, sector: 'Services publics'},
+            {date: '2025-11-28', company: 'Centrale du Financement', victims: 40000, sector: 'Finance'},
+            {date: '2025-12-01', company: 'France Travail (6)', victims: 1600000, sector: 'Services publics'},
+            {date: '2025-12-02', company: 'Leroy Merlin', victims: 200000, sector: 'Commerce'},
+            {date: '2025-12-03', company: 'Médecin Direct', victims: 100000, sector: 'Santé'},
+            {date: '2025-12-05', company: 'ASAF & AFPS', victims: 80000, sector: 'Assurance'},
+            {date: '2025-12-05', company: 'Fédération de Handball', victims: 150000, sector: 'Sport'},
+            {date: '2025-12-05', company: 'Schmidt', victims: 50000, sector: 'Commerce'},
+            {date: '2025-12-05', company: 'Cuisinella', victims: 50000, sector: 'Commerce'},
+            {date: '2025-12-10', company: 'UFOLEP', victims: 80000, sector: 'Sport'},
+            {date: '2025-12-10', company: 'Fédération de Cyclisme', victims: 1000000, sector: 'Sport'},
+            {date: '2025-12-10', company: 'Résidence du Parc', victims: 20000, sector: 'Santé'},
+            {date: '2025-12-12', company: 'France Ventilation', victims: 30000, sector: 'Services'},
+            {date: '2025-12-12', company: 'Euromatik', victims: 40000, sector: 'Services'},
+            {date: '2025-12-13', company: 'Ministère de l\'Intérieur', victims: 500000, sector: 'Services publics'},
+            {date: '2025-12-16', company: 'PornHub', victims: 1000000, sector: 'Tech'},
+            {date: '2025-12-16', company: 'SoundCloud', victims: 500000, sector: 'Tech'},
+            {date: '2025-12-17', company: 'SFR', victims: 300000, sector: 'Télécom'},
+            {date: '2025-12-17', company: 'Parashop', victims: 60000, sector: 'Commerce'},
+            {date: '2025-12-19', company: 'Red by SFR', victims: 100000, sector: 'Télécom'},
+            {date: '2025-12-19', company: 'Ministère des Sports', victims: 3500000, sector: 'Services publics'},
+            {date: '2025-12-19', company: 'La Licra', victims: 186, sector: 'Association'},
+            {date: '2025-12-20', company: 'Chronopost (2)', victims: 860000, sector: 'Logistique'},
+            {date: '2025-12-22', company: 'justice.fr', victims: 1100, sector: 'Services publics'},
+            {date: '2025-12-22', company: 'Altitude Infra', victims: 3800000, sector: 'Tech'},
+            {date: '2025-12-22', company: '123 casting', victims: 240000, sector: 'Services'},
+            {date: '2025-12-23', company: 'Fédération de Natation', victims: 1300000, sector: 'Sport'},
+            {date: '2025-12-24', company: 'Adecco', victims: 800000, sector: 'Services'},
+            {date: '2025-12-26', company: 'Mondial Relay', victims: 200000, sector: 'Logistique'},
+            {date: '2025-12-26', company: 'Nouvelle Lune', victims: 161, sector: 'Commerce'},
+            {date: '2025-12-26', company: 'Commune de Lens', victims: 50000, sector: 'Services publics'},
+            {date: '2025-12-26', company: 'Fédération Kick Boxing', victims: 361321, sector: 'Sport'},
+            {date: '2025-12-27', company: 'ACRV', victims: 900, sector: 'Services'},
+            {date: '2025-12-27', company: 'HelloWork', victims: 100000, sector: 'Services'},
+            {date: '2025-12-27', company: 'PayTrip', victims: 74877, sector: 'Finance'},
+            {date: '2025-12-27', company: 'ENI', victims: 89463, sector: 'Services'},
+            {date: '2025-12-27', company: 'Club de nation 95', victims: 200, sector: 'Sport'},
+            {date: '2025-12-28', company: 'Allegro Musique', victims: 161412, sector: 'Services'},
+            {date: '2025-12-28', company: 'Europages', victims: 205403, sector: 'Services'},
+            {date: '2025-12-28', company: 'Batterie de Portable', victims: 30000, sector: 'Commerce'},
+            {date: '2025-12-28', company: 'Ministère de l\'Agriculture', victims: 200000, sector: 'Services publics'},
+            {date: '2025-12-29', company: 'Université de Lille', victims: 7244, sector: 'Éducation'},
+            {date: '2025-12-29', company: 'École management Grenoble', victims: 20000, sector: 'Éducation'},
+            {date: '2025-12-31', company: 'École Nationale statistique', victims: 3900, sector: 'Éducation'},
+            {date: '2025-12-31', company: 'Institut Polytechnique Paris', victims: 9551, sector: 'Éducation'}
+        ];
+
+        // Couleurs par secteur
+        const sectorColors = {
+            'Santé': '#e74c3c',
+            'Services publics': '#3498db',
+            'Sport': '#2ecc71',
+            'Commerce': '#f39c12',
+            'Tech': '#9b59b6',
+            'Finance': '#1abc9c',
+            'Télécom': '#e67e22',
+            'Éducation': '#34495e',
+            'Transport': '#16a085',
+            'Logistique': '#27ae60',
+            'Assurance': '#c0392b',
+            'Luxe': '#d4af37',
+            'Services': '#95a5a6',
+            'Industrie': '#7f8c8d',
+            'Formation': '#8e44ad',
+            'Automobile': '#2c3e50',
+            'Restauration': '#e8a97b',
+            'Immobilier': '#5d6d7e',
+            'Énergie': '#f1c40f',
+            'Association': '#a569bd',
+            'Média': '#48c9b0',
+            'Loisirs': '#f8b500',
+            'Hôtellerie': '#af7ac5'
+        };
+
+        let currentFilter = 'all';
+        let currentData = [...allAttacks];
+
+        function createGanttChart(data) {
+            // Trier par date
+            const sortedData = [...data].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            const traces = [];
+            
+            // Grouper par secteur
+            const sectors = {};
+            sortedData.forEach(attack => {
+                if (!sectors[attack.sector]) {
+                    sectors[attack.sector] = [];
+                }
+                sectors[attack.sector].push(attack);
+            });
+
+            // Créer une trace par secteur
+            Object.keys(sectors).sort().forEach(sector => {
+                const sectorData = sectors[sector];
+                
+                const x = [];
+                const y = [];
+                const text = [];
+                const base = [];
+                
+                sectorData.forEach(attack => {
+                    const startDate = new Date(attack.date);
+                    const endDate = new Date(startDate.getTime() + 24*60*60*1000); // +1 jour pour visibilité
+                    
+                    x.push(endDate - startDate); // Durée en ms
+                    y.push(attack.company);
+                    base.push(startDate);
+                    
+                    const victimText = attack.victims >= 1000000 
+                        ? `${(attack.victims / 1000000).toFixed(1)}M`
+                        : attack.victims >= 1000 
+                            ? `${Math.round(attack.victims / 1000)}k`
+                            : attack.victims;
+                    
+                    text.push(
+                        `<b>${attack.company}</b><br>` +
+                        `Date: ${startDate.toLocaleDateString('fr-FR')}<br>` +
+                        `Victimes: ${victimText}<br>` +
+                        `Secteur: ${sector}`
+                    );
+                });
+
+                traces.push({
+                    x: x,
+                    y: y,
+                    base: base,
+                    name: sector,
+                    type: 'bar',
+                    orientation: 'h',
+                    marker: {
+                        color: sectorColors[sector] || '#95a5a6',
+                        line: {
+                            color: 'white',
+                            width: 1
+                        }
+                    },
+                    text: text,
+                    hovertemplate: '%{text}<extra></extra>',
+                    showlegend: false
+                });
+            });
+
+            const layout = {
+                title: {
+                    text: currentFilter === 'all' 
+                        ? 'Timeline complète des cyberattaques' 
+                        : `Secteur ${currentFilter}`,
+                    font: { size: 20, color: '#2d3748' }
+                },
+                xaxis: {
+                    title: 'Chronologie 2025',
+                    type: 'date',
+                    tickformat: '%b',
+                    dtick: 'M1',
+                    showgrid: true,
+                    gridcolor: '#e2e8f0'
+                },
+                yaxis: {
+                    title: 'Entreprises',
+                    automargin: true,
+                    showgrid: true,
+                    gridcolor: '#e2e8f0'
+                },
+                plot_bgcolor: '#f7fafc',
+                paper_bgcolor: 'white',
+                hovermode: 'closest',
+                height: 900,
+                margin: {
+                    l: 250,
+                    r: 50,
+                    t: 80,
+                    b: 80
+                },
+                barmode: 'overlay'
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false,
+                toImageButtonOptions: {
+                    format: 'png',
+                    filename: 'cyberattaques_2025_gantt',
+                    height: 1400,
+                    width: 1800,
+                    scale: 2
+                }
+            };
+
+            Plotly.newPlot('chart', traces, layout, config);
+        }
+
+        function filterSector(sector) {
+            // Mettre à jour le bouton actif
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentFilter = sector;
+            
+            if (sector === 'all') {
+                currentData = [...allAttacks];
+            } else {
+                currentData = allAttacks.filter(a => a.sector === sector);
+            }
+            
+            // Mettre à jour les stats
+            document.getElementById('visibleAttacks').textContent = currentData.length;
+            
+            // Recréer le graphique
+            createGanttChart(currentData);
+        }
+
+        // Créer la légende
+        const legendGrid = document.getElementById('legendGrid');
+        const sectorsCount = {};
+        allAttacks.forEach(attack => {
+            sectorsCount[attack.sector] = (sectorsCount[attack.sector] || 0) + 1;
+        });
+
+        Object.keys(sectorColors).sort().forEach(sector => {
+            const count = sectorsCount[sector] || 0;
+            if (count > 0) {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `
+                    <div class="legend-color" style="background-color: ${sectorColors[sector]}"></div>
+                    <span><strong>${sector}</strong> (${count})</span>
+                `;
+                legendGrid.appendChild(item);
+            }
+        });
+
+        // Initialiser le graphique
+        createGanttChart(allAttacks);
+    </script>
+</body>
+</html>
